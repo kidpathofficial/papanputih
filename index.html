@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sebut Perkataan Papan Putih</title>
+
+<style>
+body {
+    font-family: "Comic Sans MS", Arial, sans-serif;
+    background: linear-gradient(135deg, #A1FFCE, #FAFFD1);
+    text-align: center;
+    padding: 30px;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 25px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+}
+
+.word {
+    font-size: 50px;
+    font-weight: bold;
+    margin: 20px;
+    color: #2E4053;
+}
+
+img {
+    width: 250px;
+    border-radius: 20px;
+    margin: 20px 0;
+}
+
+button {
+    font-size: 20px;
+    padding: 12px 25px;
+    margin: 10px;
+    background-color: #5DADE2;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #3498DB;
+}
+
+.result {
+    font-size: 24px;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.score {
+    font-size: 20px;
+    margin-top: 10px;
+}
+
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-5px); }
+    100% { transform: translateX(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Sebut Perkataan</h1>
+
+    <img src="papan putih.png" alt="Papan Putih">
+
+    <div class="word">PAPAN PUTIH</div>
+
+    <button onclick="sebutPerkataan()">🔊 Dengar Perkataan</button>
+    <button onclick="ujiSebutan()">🎤 Sebut</button>
+
+    <div class="result" id="result"></div>
+    <div class="score" id="score">Markah: 0</div>
+</div>
+
+<audio id="betulSound" src="betul.mp3"></audio>
+<audio id="salahSound" src="salah.mp3"></audio>
+
+<script>
+
+let markah = 0;
+
+// Senarai jawapan yang diterima
+const jawapanBetul = [
+    "papan putih",
+    "papanputih",
+    "papan puteh"
+];
+
+// Sebut perkataan
+function sebutPerkataan() {
+
+    const suara = new SpeechSynthesisUtterance("Papan Putih");
+    suara.lang = "ms-MY";
+    suara.rate = 0.9;
+
+    speechSynthesis.speak(suara);
+}
+
+// Uji sebutan
+function ujiSebutan() {
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Pelayar anda tidak menyokong pengecaman suara.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "ms-MY";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 5;
+
+    document.getElementById("result").innerText =
+        "🎧 Sedang mendengar...";
+
+    recognition.start();
+
+    recognition.onresult = function(event) {
+
+        let sebutan =
+            event.results[0][0].transcript
+            .toLowerCase()
+            .trim();
+
+        // Buang ruang berlebihan
+        let sebutanBersih =
+            sebutan.replace(/\s+/g, " ").trim();
+
+        console.log("Sebutan:", sebutanBersih);
+
+        // Semak jawapan
+        let betul = jawapanBetul.some(jawapan =>
+            sebutanBersih.includes(jawapan)
+        );
+
+        if (betul) {
+
+            markah += 10;
+
+            document.getElementById("result").innerHTML =
+                "🎉 Betul!<br>Anda menyebut: " +
+                sebutanBersih;
+
+            document.getElementById("result").style.color =
+                "green";
+
+            const sound =
+                document.getElementById("betulSound");
+
+            sound.currentTime = 0;
+            sound.play();
+
+        } else {
+
+            document.getElementById("result").innerHTML =
+                "❌ Cuba lagi!<br>Anda menyebut: " +
+                sebutanBersih;
+
+            document.getElementById("result").style.color =
+                "red";
+
+            const wrongSound =
+                document.getElementById("salahSound");
+
+            wrongSound.currentTime = 0;
+            wrongSound.play();
+
+            const container =
+                document.querySelector(".container");
+
+            container.style.animation = "shake 0.4s";
+
+            setTimeout(() => {
+                container.style.animation = "";
+            }, 400);
+        }
+
+        document.getElementById("score").innerText =
+            "Markah: " + markah;
+    };
+
+    recognition.onerror = function() {
+        document.getElementById("result").innerText =
+            "⚠️ Sila cuba lagi.";
+    };
+}
+
+</script>
+
+</body>
+</html>
